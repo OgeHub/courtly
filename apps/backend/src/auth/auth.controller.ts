@@ -41,7 +41,7 @@ export class AuthController {
 
     response.cookie(ACCESS_TOKEN_COOKIE, accessToken, {
       httpOnly: true,
-      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      secure: this.configService.get<string>('COOKIE_SECURE') === 'true',
       sameSite: 'lax',
       path: '/',
       maxAge:
@@ -56,7 +56,7 @@ export class AuthController {
   logout(@Res({ passthrough: true }) response: Response): void {
     response.clearCookie(ACCESS_TOKEN_COOKIE, {
       httpOnly: true,
-      secure: this.configService.get<string>('NODE_ENV') === 'production',
+      secure: this.configService.get<string>('COOKIE_SECURE') === 'true',
       sameSite: 'lax',
       path: '/',
     });

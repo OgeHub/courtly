@@ -11,12 +11,12 @@ const logger = new Logger('Main');
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const port = process.env.PORT ?? 8000;
+  const port = process.env.PORT ?? 3000;
   const config = app.get(ConfigService);
   const isProduction = config.get<string>('NODE_ENV') === 'production';
 
   app.enableCors({
-    origin: ['http://localhost:5173', 'http://localhost:8000'],
+    origin: ['http://localhost:5173', 'http://localhost:8000', 'http://localhost:3000'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
@@ -41,8 +41,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-
-  if (!isProduction) {
+  
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Courtly API')
       .setDescription('Courtly API documentation')
@@ -56,9 +55,8 @@ async function bootstrap() {
       },
     });
 
-    logger.log('Swagger documentation is available at /api/docs');
-  }
-
+  logger.log('Swagger documentation is available at /api/docs');
+  
   await app.init();
   logger.log(`Database connected successfully`);
   logger.log(`API is running on PORT ${port}`);
