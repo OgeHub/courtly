@@ -7,7 +7,7 @@ Courtly is a single repository containing independently runnable applications:
 
 ## Install
 
-Install dependencies separately in the app you want to work on:
+Install dependencies separately in the app you want to work on:jjjj
 
 ```bash
 cd apps/backend
