@@ -166,10 +166,10 @@ The critical booking scenarios to verify include:
 
 ## Things to do
 
+- **Booking Notifications:** Introduce email notifications to keep users informed about booking confirmations, cancellations, and changes, as well as waitlist availability.
+
 - **Booking Waitlist:** Implement a waitlist that allows users to join a queue when a court or time slot is fully booked. When a confirmed booking is cancelled, the next eligible user on the waitlist can be notified and given the opportunity to book the newly available slot.
 
 - **Online Payments:** Integrate a payment provider to allow users to pay for court bookings online, with payment verification and transaction tracking.
 
-- **Booking Notifications:** Introduce email notifications to keep users informed about booking confirmations, cancellations, and changes, as well as waitlist availability.
-
-- **Frontend Improvements:** Further improve the user interface and experience, particularly around responsiveness, accessibility, loading states, and error handling.
+- **Frontend Improvements:** Further improve the user interface and experience.
