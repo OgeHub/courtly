@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   createCourt,
   getAdminCourts,
@@ -10,6 +11,7 @@ import type {
   Court,
   CreateCourtPayload,
 } from '../../types/court'
+import { formatCurrency } from '../../utils/currency'
 
 interface Pagination {
   total: number
@@ -22,6 +24,7 @@ const initialFormData: CreateCourtPayload = {
   name: '',
   sportType: 'TENNIS',
   hourlyPrice: 0,
+  currency: 'USD',
   openingTime: '08:00',
   closingTime: '23:00',
   timeZone: 'Africa/Lagos',
@@ -108,6 +111,7 @@ function AdminCourtsPage() {
       name: court.name,
       sportType: court.sportType,
       hourlyPrice: Number(court.hourlyPrice),
+      currency: court.currency,
       openingTime: court.openingTime.slice(0, 5),
       closingTime: court.closingTime.slice(0, 5),
       timeZone: court.timeZone,
@@ -199,6 +203,7 @@ function AdminCourtsPage() {
 
   return (
     <main className="admin-courts-page">
+      <Link className="admin-dashboard-link" to="/admin/dashboard">Back to dashboard</Link>
       <div className="admin-courts-header">
         <div>
           <h1>Manage Courts</h1>
@@ -268,6 +273,20 @@ function AdminCourtsPage() {
             />
           </label>
 
+          <label>
+            Currency
+            <select
+              name="currency"
+              value={formData.currency}
+              onChange={handleInputChange}
+              required
+            >
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="NGN">NGN</option>
+            </select>
+          </label>
           <label>
             Opening Time
             <input
@@ -345,7 +364,7 @@ function AdminCourtsPage() {
               <div className="court-details">
                 <div>
                   <span>Hourly Price</span>
-                  <p>{Number(court.hourlyPrice).toLocaleString()}</p>
+                  <p>{formatCurrency(Number(court.hourlyPrice), court.currency)}</p>
                 </div>
 
                 <div>

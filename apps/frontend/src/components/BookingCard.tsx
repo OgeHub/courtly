@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Booking } from '../types/booking'
+import { formatCurrency } from '../utils/currency'
 
 interface BookingCardProps {
   booking: Booking
@@ -41,10 +42,7 @@ export default function BookingCard({ booking, children }: BookingCardProps) {
         </div>
         <div>
           <span>Total Price</span>
-          <p>{Number(booking.totalPrice).toLocaleString('en-NG', {
-            style: 'currency',
-            currency: 'NGN',
-          })}</p>
+          <p>{formatCurrency(Number(booking.totalPrice), booking.currency)}</p>
         </div>
       </div>
       {children}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import BookingCard from '../../components/BookingCard'
 import { getAdminBookings, getDailyBookings } from '../../services/booking.service'
 import type { AdminBookingsResponse, DailyBookingsResponse } from '../../types/booking'
+import { formatCurrency } from '../../utils/currency'
 
 function today() {
   const date = new Date()
@@ -41,7 +42,7 @@ export default function AdminBookingsPage({ daily = false }: { daily?: boolean }
 
   return (
     <main className="bookings-page">
-      <Link className="back-link" to="/admin/dashboard">Back to dashboard</Link>
+      <Link className="admin-dashboard-link" to="/admin/dashboard">Back to dashboard</Link>
       <header className="bookings-header">
         <h1>{daily ? 'Daily Bookings' : 'All Bookings'}</h1>
         <p>View reservations across all courts, including cancelled bookings.</p>
@@ -73,10 +74,16 @@ export default function AdminBookingsPage({ daily = false }: { daily?: boolean }
           {'expectedRevenue' in response && (
             <section className="booking-summary" aria-label="Daily summary">
               <p><strong>{response.totalBookings}</strong> bookings on {response.date}</p>
-              <p>Expected revenue: <strong>{Number(response.expectedRevenue).toLocaleString('en-NG', {
-                style: 'currency', currency: 'NGN',
-              })}</strong></p>
-              <p>Revenue includes confirmed bookings only, across all pages.</p>
+              <p>Expected revenue (confirmed bookings, across all pages):</p>
+              {response.expectedRevenue.length === 0 ? (
+                <p>No confirmed bookings.</p>
+              ) : (
+                <ul>
+                  {response.expectedRevenue.map(({ currency, total }) => (
+                    <li key={currency}>{formatCurrency(Number(total), currency)}</li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
           {response.bookings.length === 0 ? (

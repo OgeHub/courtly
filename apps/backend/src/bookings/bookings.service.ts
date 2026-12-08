@@ -7,15 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import type { DateTime } from 'luxon';
-import { literal, Op, where } from 'sequelize';
-import type { AggregateOptions, Attributes, FindOptions } from 'sequelize';
+import { literal, Op, QueryTypes, where } from 'sequelize';
 
 import {
   Booking,
   BookingPeriod,
   BookingStatus,
 } from './models/booking.model.js';
-import { Court, CourtStatus } from '../courts/models/court.model.js';
+import { Court, CourtCurrency, CourtStatus } from '../courts/models/court.model.js';
 import { User } from '../users/models/user.model.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { GetBookingsDto, GetDailyBookingsDto } from './dto/get-bookings.dto.js';
@@ -80,6 +79,7 @@ export class BookingsService {
               startTime,
               endTime,
               totalPrice,
+              currency: court.currency,
               status: BookingStatus.CONFIRMED,
             },
             { transaction },
@@ -247,14 +247,20 @@ export class BookingsService {
       offset: (page - 1) * limit,
     });
 
-    const revenueOptions: AggregateOptions<unknown, Attributes<Booking>> &
-      FindOptions<Attributes<Booking>> = {
-      where: { [Op.and]: [day, { status: BookingStatus.CONFIRMED }] },
-      include: [{ model: Court, required: true, attributes: [] }],
-    };
-    const expectedRevenue = await this.bookingModel.sum(
-      'totalPrice',
-      revenueOptions,
+    const expectedRevenue = await this.bookingModel.sequelize!.query<{
+      currency: CourtCurrency;
+      total: string;
+    }>(
+      `SELECT "Booking"."currency", SUM("Booking"."totalPrice")::text AS "total"
+       FROM "bookings" AS "Booking"
+       INNER JOIN "courts" AS "court" ON "court"."id" = "Booking"."courtId"
+       WHERE ${COURT_LOCAL_START_DATE_SQL} = :date AND "Booking"."status" = :status
+       GROUP BY "Booking"."currency"
+       ORDER BY "Booking"."currency"`,
+      {
+        replacements: { date: assertCalendarDate(date), status: BookingStatus.CONFIRMED },
+        type: QueryTypes.SELECT,
+      },
     );
 
     return {
@@ -263,7 +269,7 @@ export class BookingsService {
         this.withLocalTimes(booking, booking.court.timeZone),
       ),
       totalBookings: count,
-      expectedRevenue: Number(expectedRevenue ?? 0).toFixed(2),
+      expectedRevenue,
       pagination: {
         total: count,
         page,

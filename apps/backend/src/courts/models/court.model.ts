@@ -22,6 +22,13 @@ export enum CourtStatus {
   INACTIVE = 'INACTIVE',
 }
 
+export enum CourtCurrency {
+  USD = 'USD',
+  EUR = 'EUR',
+  GBP = 'GBP',
+  NGN = 'NGN'
+}
+
 interface CourtAttributes {
   id: string;
   name: string;
@@ -30,6 +37,7 @@ interface CourtAttributes {
   openingTime: string;
   closingTime: string;
   status: CourtStatus;
+  currency: CourtCurrency;
   timeZone: string;
   createdAt: Date;
   updatedAt: Date;
@@ -37,7 +45,7 @@ interface CourtAttributes {
 
 type CourtCreationAttributes = Optional<
   CourtAttributes,
-  'id' | 'status' | 'timeZone' | 'createdAt' | 'updatedAt'
+  'id' | 'status' | 'timeZone' | 'createdAt' | 'updatedAt' | 'currency'
 >;
 
 @Table({
@@ -84,6 +92,13 @@ export class Court
     defaultValue: 'UTC',
   })
   declare timeZone: string;
+
+  @Column({
+    type: DataType.ENUM(...Object.values(CourtCurrency)),
+    allowNull: false,
+    defaultValue: CourtCurrency.USD,
+  })
+  declare currency: CourtCurrency;
 
   @CreatedAt
   declare createdAt: Date;

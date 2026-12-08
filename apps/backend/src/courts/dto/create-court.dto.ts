@@ -7,7 +7,9 @@ import {
   IsTimeZone,
   MaxLength,
   Matches,
+  IsOptional,
 } from 'class-validator';
+import { CourtCurrency } from '../models/court.model.js';
 import { Type } from 'class-transformer';
 import { SportType } from '../models/court.model.js';
 import { ApiProperty } from '@nestjs/swagger';
@@ -55,4 +57,9 @@ export class CreateCourtDto {
   })
   @IsTimeZone()
   timeZone: string;
+
+  @ApiProperty({ description: 'Currency of the court', enum: Object.values(CourtCurrency) })
+  @IsOptional()
+  @IsEnum(CourtCurrency)
+  currency: CourtCurrency;
 }

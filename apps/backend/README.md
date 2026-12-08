@@ -41,7 +41,14 @@ reservations, with customer `id`, `firstName`, `lastName`, and `email`. Like `/m
 it accepts optional `period` (`UPCOMING` or `PAST`) and court-local `date` filters.
 The daily admin endpoint requires `date` (`YYYY-MM-DD`). Its
 `totalBookings` and `expectedRevenue` cover the entire selected day, not just
-the current page. Revenue includes only confirmed bookings.
+the current page. `expectedRevenue` is an array of `{ currency, total }`
+objects, one per currency, with decimal totals as strings. It includes only
+confirmed bookings and is empty when there are none.
+
+Bookings store the court's currency at creation; later court currency changes do
+not change existing bookings. Migration `0006` backfills existing bookings from
+their courts' current currencies. Verify those court currencies before migrating:
+the original booking currency cannot be recovered if it differed.
 
 `PATCH /bookings/:id/cancel` cancels a booking belonging to the authenticated
 user and returns the updated booking. Already-cancelled bookings and attempts

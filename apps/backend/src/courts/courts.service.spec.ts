@@ -1,5 +1,5 @@
 import { CourtsService } from './courts.service.js';
-import { Court, CourtStatus } from './models/court.model.js';
+import { Court, CourtCurrency, CourtStatus } from './models/court.model.js';
 import { Booking } from '../bookings/models/booking.model.js';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -24,6 +24,7 @@ describe('CourtsService availability', () => {
       openingTime: '08:30:30',
       closingTime: '12:30:00',
       timeZone: 'UTC',
+      currency: CourtCurrency.GBP,
     });
     bookingModel.findAll.mockResolvedValue([
       {
@@ -42,6 +43,7 @@ describe('CourtsService availability', () => {
     const result = await service.getCourtAvailability('court-id', '2030-01-01');
     expect(result.openingTime).toBe('08:30:30');
     expect(result.timeZone).toBe('UTC');
+    expect(result.currency).toBe(CourtCurrency.GBP);
     expect(result.slots).toEqual([
       {
         startTime: new Date('2030-01-01T09:00:00Z'),

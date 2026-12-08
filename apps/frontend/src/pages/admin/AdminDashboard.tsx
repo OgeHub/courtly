@@ -34,13 +34,6 @@ function AdminDashboard() {
           </div>
           <span>View Bookings →</span>
         </Link>
-        <Link to="/admin/bookings/day" className="admin-dashboard-card">
-          <div>
-            <h2>Daily Bookings</h2>
-            <p>Check reservations and expected revenue for a selected day.</p>
-          </div>
-          <span>View Daily Bookings</span>
-        </Link>
       </section>
     </main>
   )

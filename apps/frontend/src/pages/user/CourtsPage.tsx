@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getCourts } from '../../services/court.service'
 import type { Court } from '../../types/court'
+import { formatCurrency } from '../../utils/currency'
 
 function CourtsPage() {
   const [courts, setCourts] = useState<Court[]>([])
@@ -70,7 +71,7 @@ function CourtsPage() {
 
                   <p>
                     <strong>Hourly price:</strong>{' '}
-                    ₦{Number(court.hourlyPrice).toLocaleString()}
+                    {formatCurrency(Number(court.hourlyPrice), court.currency)}
                   </p>
 
                   <p>

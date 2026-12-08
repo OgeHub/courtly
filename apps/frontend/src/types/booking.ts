@@ -1,3 +1,4 @@
+import type { CourtCurrency } from './court'
 
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED'
 export interface BookingDetails {
@@ -11,6 +12,7 @@ export interface BookingDetails {
   durationHours: number
   hourlyPrice: number
   totalPrice: number
+  currency: CourtCurrency
 }
 
 export interface Booking {
@@ -20,6 +22,7 @@ export interface Booking {
   startTime: string
   endTime: string
   totalPrice: string
+  currency: CourtCurrency
   status: BookingStatus
   timeZone: string
   localStartTime: string
@@ -76,5 +79,5 @@ export interface AdminBookingsResponse extends BookingsResponse {
 export interface DailyBookingsResponse extends AdminBookingsResponse {
   date: string
   totalBookings: number
-  expectedRevenue: string
+  expectedRevenue: { currency: CourtCurrency; total: string }[]
 }

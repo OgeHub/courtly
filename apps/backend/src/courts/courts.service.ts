@@ -236,6 +236,7 @@ export class CourtsService {
       openingTime,
       closingTime,
       hourlyPrice: Number(court.hourlyPrice),
+      currency: court.currency,
       name: court.name,
       sportType: court.sportType,
       slots,

@@ -1,3 +1,5 @@
+import { CourtCurrency } from '../models/court.model.js';
+
 export interface CourtAvailability {
   courtId: string;
   date: string;
@@ -6,6 +8,7 @@ export interface CourtAvailability {
   closingTime: string;
   slots: Slot[];
   hourlyPrice: number;
+  currency: CourtCurrency;
   name: string;
   sportType: string;
 }

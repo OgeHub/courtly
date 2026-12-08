@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { literal, Op, where } from 'sequelize';
+import { literal, Op, QueryTypes, where } from 'sequelize';
 import {
   assertCalendarDate,
   COURT_LOCAL_START_DATE_SQL,
@@ -14,7 +14,7 @@ import {
   BookingPeriod,
   BookingStatus,
 } from './models/booking.model.js';
-import { Court, CourtStatus } from '../courts/models/court.model.js';
+import { Court, CourtCurrency, CourtStatus } from '../courts/models/court.model.js';
 import { User } from '../users/models/user.model.js';
 
 describe('BookingsService', () => {
@@ -25,15 +25,15 @@ describe('BookingsService', () => {
     openingTime: '08:30:30',
     closingTime: '23:00:00',
     hourlyPrice: '25.00',
+    currency: CourtCurrency.NGN,
     timeZone: 'UTC',
   };
   const bookingModel = {
-    sequelize: { transaction: vi.fn() },
+    sequelize: { transaction: vi.fn(), query: vi.fn() },
     create: vi.fn(),
     findOne: vi.fn(),
     findByPk: vi.fn(),
     findAndCountAll: vi.fn(),
-    sum: vi.fn(),
   };
   const courtModel = { findByPk: vi.fn() };
   const service = new BookingsService(
@@ -58,7 +58,7 @@ describe('BookingsService', () => {
       Promise.resolve({ ...values, toJSON: () => ({ ...values }) }),
     );
     bookingModel.findAndCountAll.mockResolvedValue({ rows: [], count: 0 });
-    bookingModel.sum.mockResolvedValue(null);
+    bookingModel.sequelize.query.mockResolvedValue([]);
   });
 
   afterEach(() => vi.useRealTimers());
@@ -75,7 +75,18 @@ describe('BookingsService', () => {
         startTime: new Date('2030-01-02T09:00:00Z'),
         endTime: new Date('2030-01-02T11:00:00Z'),
         totalPrice: '50.00',
+        currency: CourtCurrency.NGN,
       }),
+      { transaction },
+    );
+  });
+
+  it('returns the currency read from the locked court in the new booking', async () => {
+    courtModel.findByPk.mockResolvedValue({ ...court, currency: CourtCurrency.EUR });
+    const result = await service.createBooking('user-id', dto);
+    expect(result.currency).toBe(CourtCurrency.EUR);
+    expect(bookingModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: CourtCurrency.EUR }),
       { transaction },
     );
   });
@@ -358,7 +369,10 @@ describe('BookingsService', () => {
 
   it('lists daily admin bookings by court-local date, not UTC date', async () => {
     bookingModel.findAndCountAll.mockResolvedValue({ rows: [], count: 23 });
-    bookingModel.sum.mockResolvedValue(550);
+    bookingModel.sequelize.query.mockResolvedValue([
+      { currency: 'NGN', total: '500.00' },
+      { currency: 'USD', total: '50.00' },
+    ]);
     const result = await service.getDailyBookings({
       date: '2030-01-02',
       page: 2,
@@ -367,7 +381,10 @@ describe('BookingsService', () => {
     expect(result).toMatchObject({
       bookings: [],
       totalBookings: 23,
-      expectedRevenue: '550.00',
+      expectedRevenue: [
+        { currency: 'NGN', total: '500.00' },
+        { currency: 'USD', total: '50.00' },
+      ],
       pagination: { total: 23, page: 2, limit: 10, totalPages: 3 },
     });
     expect(bookingModel.findAndCountAll).toHaveBeenCalledWith(
@@ -390,18 +407,22 @@ describe('BookingsService', () => {
         ],
       }),
     );
-    expect(bookingModel.sum).toHaveBeenCalledWith('totalPrice', {
-      where: {
-        [Op.and]: [
-          where(
-            literal(COURT_LOCAL_START_DATE_SQL),
-            assertCalendarDate('2030-01-02'),
-          ),
-          { status: BookingStatus.CONFIRMED },
-        ],
+    expect(bookingModel.sequelize.query).toHaveBeenCalledWith(
+      expect.stringContaining('GROUP BY "Booking"."currency"'),
+      {
+        replacements: { date: '2030-01-02', status: BookingStatus.CONFIRMED },
+        type: QueryTypes.SELECT,
       },
-      include: [{ model: Court, required: true, attributes: [] }],
+    );
+  });
+
+  it('returns no currency totals when there are no confirmed bookings', async () => {
+    const result = await service.getDailyBookings({
+      date: '2030-01-02',
+      page: 1,
+      limit: 10,
     });
+    expect(result.expectedRevenue).toEqual([]);
   });
 
   it('returns pagination metadata for a filtered user list', async () => {

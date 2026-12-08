@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { createBooking } from '../../services/booking.service'
 import type { Booking, BookingDetails } from '../../types/booking'
+import { formatCurrency } from '../../utils/currency'
 
 function BookingConfirmationPage() {
   const location = useLocation()
@@ -13,14 +14,6 @@ function BookingConfirmationPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [booking, setBooking] = useState<Booking | null>(null)
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      maximumFractionDigits: 2,
-    }).format(amount)
-  }
 
   const formatDate = (date: string) => {
     return new Date(`${date}T00:00:00`).toLocaleDateString('en-NG', {
@@ -117,7 +110,7 @@ function BookingConfirmationPage() {
               <p><strong>Duration:</strong> {details.durationHours} hour(s)</p>
               <p>
                 <strong>Total Price:</strong>{' '}
-                {formatCurrency(Number(booking.totalPrice))}
+                {formatCurrency(Number(booking.totalPrice), booking.currency)}
               </p>
               <p><strong>Status:</strong> {booking.status}</p>
             </div>
@@ -142,11 +135,11 @@ function BookingConfirmationPage() {
               <p><strong>Duration:</strong> {details.durationHours} hour(s)</p>
               <p>
                 <strong>Hourly Price:</strong>{' '}
-                {formatCurrency(details.hourlyPrice)}
+                {formatCurrency(details.hourlyPrice, details.currency)}
               </p>
               <p>
                 <strong>Estimated Total:</strong>{' '}
-                {formatCurrency(details.totalPrice)}
+                {formatCurrency(details.totalPrice, details.currency)}
               </p>
             </div>
 

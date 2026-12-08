@@ -17,6 +17,7 @@ export interface CourtAvailability {
   closingTime: string
   slots: Slot[]
   hourlyPrice: number
+  currency: CourtCurrency
   name: string;
   sportType: string;
 }
@@ -36,11 +37,14 @@ export type SportType = 'TENNIS' | 'PADEL' | 'BADMINTON'
 
 export type CourtStatus = 'ACTIVE' | 'INACTIVE'
 
+export type CourtCurrency = 'USD' | 'EUR' | 'GBP' | 'NGN'
+
 export interface Court {
   id: string
   name: string
   sportType: SportType
   hourlyPrice: string
+  currency: CourtCurrency
   openingTime: string
   closingTime: string
   status: CourtStatus
@@ -53,6 +57,7 @@ export interface CreateCourtPayload {
   name: string
   sportType: SportType
   hourlyPrice: number
+  currency: CourtCurrency
   openingTime: string
   closingTime: string
   timeZone: string

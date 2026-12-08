@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getCourt, getCourtAvailability } from '../../services/court.service'
 import type { CourtAvailability, Slot } from '../../types/court'
 import { todayInTimeZone } from '../../utils/date-time'
+import { formatCurrency } from '../../utils/currency'
 
 function AvailabilityPage() {
   const { courtId } = useParams()
@@ -99,13 +100,6 @@ function AvailabilityPage() {
       (selected) => selected.startTime === slot.startTime,
     )
 
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      maximumFractionDigits: 2,
-    }).format(amount)
-
   const durationHours = selectedSlots.length
 
   const totalPrice = availability
@@ -116,6 +110,7 @@ function AvailabilityPage() {
     if (
       !courtId ||
       !availability ||
+      !availability.currency ||
       !Number.isInteger(durationHours) ||
       durationHours < 1 ||
       durationHours > 2
@@ -138,103 +133,111 @@ function AvailabilityPage() {
         durationHours,
         hourlyPrice: availability.hourlyPrice,
         totalPrice,
+        currency: availability.currency,
       },
     })
   }
 
   return (
-    <div className="availability-page">
-      <div className="availability-header">
-        <button onClick={() => navigate(-1)}>
-          Back
+    <main className="availability-page">
+      <header className="availability-header">
+        <button type="button" className="availability-back" onClick={() => navigate(-1)}>
+          &larr; Back
         </button>
 
         <h1>{availability?.name ?? 'Court Availability'}</h1>
-        <p>Select an available time slot for your booking.</p>
-      </div>
+        <p>Select one or two consecutive available time slots for your booking.</p>
+      </header>
 
-      <div className="availability-date">
-        <label htmlFor="booking-date">Select date</label>
+      <section className="availability-container" aria-label="Court availability">
+        <div className="availability-date">
+          <label htmlFor="booking-date">Select date</label>
+          <input
+            id="booking-date"
+            type="date"
+            value={selectedDate || availability?.date || ''}
+            min={availability ? todayInTimeZone(availability.timeZone) : undefined}
+            disabled={loading || !availability}
+            onChange={(event) => setSelectedDate(event.target.value)}
+          />
+          {availability && <p>Times shown in {availability.timeZone}</p>}
+        </div>
 
-        <input
-          id="booking-date"
-          type="date"
-          value={selectedDate || availability?.date || ''}
-          min={availability ? todayInTimeZone(availability.timeZone) : undefined}
-          disabled={loading || !availability}
-          onChange={(event) => setSelectedDate(event.target.value)}
-        />
-      </div>
+        {loading && <p role="status">Loading availability...</p>}
 
-      {loading && <p>Loading availability...</p>}
+        {error && <p className="error-message" role="alert">{error}</p>}
 
-      {error && <p className="error-message">{error}</p>}
-
-      {!loading && !error && availability && (
-        <>
-          <div className="court-hours">
-            <p>
-              Opening hours: {availability.openingTime} -{' '}
-              {availability.closingTime}
-            </p>
-            <p>
-              Hourly price: {formatCurrency(availability.hourlyPrice)}
-            </p>
-          </div>
-
-          <div className="availability-legend">
-            <span>Available</span>
-            <span>Selected</span>
-            <span>Taken</span>
-            <span>Unavailable</span>
-          </div>
-
-          <div className="availability-slots">
-            {availability.slots.map((slot) => (
-              <button
-                key={slot.startTime}
-                type="button"
-                disabled={slot.status !== 'AVAILABLE'}
-                onClick={() => handleSlotSelection(slot)}
-                className={[
-                  'availability-slot',
-                  slot.status.toLowerCase(),
-                  isSelected(slot) ? 'selected' : '',
-                ].join(' ')}
-              >
-                {slot.localStartTime} - {slot.localEndTime}
-              </button>
-            ))}
-          </div>
-
-          {selectedSlots.length > 0 && (
-            <div className="booking-summary">
-              <h2>Your Selection</h2>
-
+        {!loading && !error && availability && (
+          <>
+            <div className="court-hours">
               <p>
-                Duration: {durationHours} hour(s)
+                <span>Opening hours</span>
+                <strong>{availability.openingTime} - {availability.closingTime}</strong>
               </p>
-
               <p>
-                Estimated total: {formatCurrency(totalPrice)}
+                <span>Hourly price</span>
+                <strong>{formatCurrency(availability.hourlyPrice, availability.currency)}</strong>
               </p>
-
-              <button
-                type="button"
-                onClick={handleContinue}
-                disabled={
-                  durationHours < 1 ||
-                  durationHours > 2 ||
-                  !Number.isInteger(durationHours)
-                }
-              >
-                Continue
-              </button>
             </div>
-          )}
-        </>
-      )}
-    </div>
+
+            <div className="availability-slots-header">
+              <h2>Time slots</h2>
+              <div className="availability-legend" aria-label="Time slot statuses">
+                <span className="legend-available">Available</span>
+                <span className="legend-selected">Selected</span>
+                <span className="legend-taken">Taken</span>
+                <span className="legend-unavailable">Unavailable</span>
+              </div>
+            </div>
+
+            {availability.slots.length === 0 ? (
+              <p className="availability-empty">No time slots for this date.</p>
+            ) : (
+              <div className="availability-slots">
+                {availability.slots.map((slot) => (
+                  <button
+                    key={slot.startTime}
+                    type="button"
+                    disabled={slot.status !== 'AVAILABLE'}
+                    aria-pressed={slot.status === 'AVAILABLE' ? isSelected(slot) : undefined}
+                    onClick={() => handleSlotSelection(slot)}
+                    className={[
+                      'availability-slot',
+                      slot.status.toLowerCase(),
+                      isSelected(slot) ? 'selected' : '',
+                    ].join(' ')}
+                  >
+                    <span>{slot.localStartTime} - {slot.localEndTime}</span>
+                    <small>{isSelected(slot) ? 'Selected' : slot.status.toLowerCase()}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {selectedSlots.length > 0 && (
+              <div className="selection-summary">
+                <h2>Your Selection</h2>
+                <p>Duration: {durationHours} hour(s)</p>
+                <p>Estimated total: <strong>{formatCurrency(totalPrice, availability.currency)}</strong></p>
+
+                <button
+                  type="button"
+                  onClick={handleContinue}
+                  disabled={
+                    durationHours < 1 ||
+                    durationHours > 2 ||
+                    !availability.currency ||
+                    !Number.isInteger(durationHours)
+                  }
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </main>
   )
 }
 

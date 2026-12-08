@@ -13,7 +13,7 @@ import {
 } from 'sequelize-typescript';
 
 import { User } from '../../users/models/user.model.js';
-import { Court } from '../../courts/models/court.model.js';
+import { Court, CourtCurrency } from '../../courts/models/court.model.js';
 
 export enum BookingStatus {
   CONFIRMED = 'CONFIRMED',
@@ -32,6 +32,7 @@ interface BookingAttributes {
   startTime: Date;
   endTime: Date;
   totalPrice: string;
+  currency: CourtCurrency;
   status: BookingStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -86,6 +87,12 @@ export class Booking
     allowNull: false,
   })
   declare totalPrice: string;
+
+  @Column({
+    type: DataType.STRING(3),
+    allowNull: false,
+  })
+  declare currency: CourtCurrency;
 
   @Default(BookingStatus.CONFIRMED)
   @Column({

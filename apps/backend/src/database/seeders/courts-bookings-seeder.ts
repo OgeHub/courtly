@@ -106,6 +106,7 @@ export async function seedCourtsAndBookings(): Promise<void> {
         id: booking.id,
         userId: booking.user.id,
         courtId: booking.court.id,
+        currency: booking.court.currency,
         startTime,
         endTime,
         totalPrice: (
