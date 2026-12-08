@@ -1,0 +1,25 @@
+export interface CourtAvailability {
+  courtId: string;
+  date: string;
+  timeZone: string;
+  openingTime: string;
+  closingTime: string;
+  slots: Slot[];
+  hourlyPrice: number;
+  name: string;
+  sportType: string;
+}
+
+interface Slot {
+  startTime: Date;
+  endTime: Date;
+  localStartTime: string;
+  localEndTime: string;
+  status: SlotStatus;
+}
+
+export enum SlotStatus {
+  TAKEN = 'TAKEN',
+  AVAILABLE = 'AVAILABLE',
+  UNAVAILABLE = 'UNAVAILABLE',
+}
