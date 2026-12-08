@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { Sequelize } from 'sequelize';
 import { up } from '../database/migrations/0003-create-bookings.js';
 
@@ -14,17 +16,29 @@ describe.skipIf(!databaseUrl)('PostgreSQL booking exclusion constraint', () => {
   const userId = randomUUID();
 
   beforeAll(async () => {
-    admin = new Sequelize(databaseUrl!, {
-      dialect: 'postgres',
+    const ssl = {
+      ca: readFileSync(
+        process.env.DB_SSL_CA ||
+          fileURLToPath(new URL('../../ca.pem', import.meta.url)),
+      ),
+      rejectUnauthorized: true,
+    };
+    const connectionOptions = {
+      dialect: 'postgres' as const,
+      dialectOptions: { ssl },
       logging: false,
-    });
+    };
+
+    admin = new Sequelize(databaseUrl!, connectionOptions);
     await admin.query(`CREATE SCHEMA "${schema}"`);
     schemaCreated = true;
     database = new Sequelize(databaseUrl!, {
-      dialect: 'postgres',
+      ...connectionOptions,
       schema,
-      dialectOptions: { options: `-c search_path=${schema},public` },
-      logging: false,
+      dialectOptions: {
+        ssl,
+        options: `-c search_path=${schema},public`,
+      },
       pool: { max: 4, min: 0 },
     });
     await database.query(
@@ -40,7 +54,7 @@ describe.skipIf(!databaseUrl)('PostgreSQL booking exclusion constraint', () => {
       replacements: { id: courtId },
     });
     await up({ context: database.getQueryInterface() });
-  });
+  }, 60_000);
 
   afterAll(async () => {
     if (database) await database.close();
@@ -50,7 +64,7 @@ describe.skipIf(!databaseUrl)('PostgreSQL booking exclusion constraint', () => {
       }
       await admin.close();
     }
-  });
+  }, 60_000);
 
   it('allows exactly one concurrent overlap and permits adjacent or cancelled slots', async () => {
     let ready = 0;
@@ -98,5 +112,5 @@ describe.skipIf(!databaseUrl)('PostgreSQL booking exclusion constraint', () => {
         { replacements: { id: randomUUID(), userId, courtId } },
       ),
     ).resolves.toBeDefined();
-  });
+  }, 60_000);
 });

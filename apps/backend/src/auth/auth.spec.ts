@@ -33,6 +33,7 @@ describe('Cookie authentication', () => {
   beforeEach(async () => {
     config = new ConfigService({
       NODE_ENV: 'development',
+      COOKIE_SECURE: 'false',
       JWT_SECRET: 'test-only-secret-for-cookie-authentication',
       JWT_EXPIRES_IN: '3600',
     });
@@ -144,6 +145,7 @@ describe('Cookie authentication', () => {
 
   it('marks the cookie Secure in production', async () => {
     config.set('NODE_ENV', 'production');
+    config.set('COOKIE_SECURE', 'true');
     const response = await request(app.getHttpServer())
       .post('/api/auth/login')
       .send({ email: user.email, password: 'correct-password' })
@@ -186,6 +188,7 @@ describe('Cookie authentication', () => {
     'allows logout without a valid session (%s) and matches production cookie attributes',
     async (cookie) => {
       config.set('NODE_ENV', 'production');
+      config.set('COOKIE_SECURE', 'true');
       const logout = request(app.getHttpServer()).post('/api/auth/logout');
       if (cookie) logout.set('Cookie', cookie);
       const response = await logout.expect(204);
