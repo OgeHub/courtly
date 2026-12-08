@@ -164,7 +164,7 @@ The critical booking scenarios to verify include:
 - Enforcement of the booking cancellation window.
 - Validation of court opening hours.
 
-## Future Improvements
+## Things to do
 
 - **Booking Waitlist:** Implement a waitlist that allows users to join a queue when a court or time slot is fully booked. When a confirmed booking is cancelled, the next eligible user on the waitlist can be notified and given the opportunity to book the newly available slot.
 
@@ -173,5 +173,3 @@ The critical booking scenarios to verify include:
 - **Booking Notifications:** Introduce email notifications to keep users informed about booking confirmations, cancellations, and changes, as well as waitlist availability.
 
 - **Frontend Improvements:** Further improve the user interface and experience, particularly around responsiveness, accessibility, loading states, and error handling.
-
-- **Expanded Automated Testing:** Extend test coverage to include authentication, authorization, court management, and other booking workflows.
